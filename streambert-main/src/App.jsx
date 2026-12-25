@@ -1140,6 +1140,8 @@ export default function App() {
                 apiKey={apiKey}
                 onChangeApiKey={changeApiKey}
                 initialSection={selected?.section}
+                userMode={userMode}
+                setUserMode={setUserMode}
               />
             )}
             {page === "downloads" && (
