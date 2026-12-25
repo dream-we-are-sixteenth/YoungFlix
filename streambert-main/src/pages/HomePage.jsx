@@ -6,7 +6,7 @@ import { PlayIcon, StarIcon } from "../components/Icons";
 import { imgUrl, tmdbFetch } from "../utils/api";
 import { useRatings, getRatingForItem } from "../utils/useRatings";
 import { isRestricted } from "../utils/ageRating";
-import { storage } from "../utils/storage";
+import { storage, STORAGE_KEYS } from "../utils/storage";
 import { loadHomeLayout, loadHomeViewMode } from "../utils/homeLayout";
 
 /**
@@ -47,6 +47,7 @@ export default function HomePage({
   onMarkUnwatched,
   history,
   apiKey,
+  userMode = "user",
 }) {
   const { t } = useTranslation();
   const hero = trending[0];
