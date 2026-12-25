@@ -73,6 +73,9 @@ export default function App() {
   const [savedOrder, setSavedOrder] = useState(
     () => storage.get("savedOrder") || null,
   );
+  const [userMode, setUserMode] = useState(
+    () => storage.get(STORAGE_KEYS.USER_MODE) || "user",
+  );
   const [progress, setProgress] = useState(() => storage.get("progress") || {});
   const [history, setHistory] = useState(() => storage.get("history") || []);
   const [watched, setWatched] = useState(() => storage.get("watched") || {});
@@ -1070,6 +1073,7 @@ export default function App() {
                 onMarkUnwatched={markUnwatched}
                 history={history}
                 apiKey={apiKey}
+                userMode={userMode}
               />
             )}
             {page === "movie" && selected && (

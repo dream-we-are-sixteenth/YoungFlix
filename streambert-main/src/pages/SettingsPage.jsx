@@ -5257,6 +5257,18 @@ export default function SettingsPage({
           </div>
         </div>
       </div>
+
+        {/* ═══════════════════════════════════════════════════════════════════ */}
+        {/* GROUP: ADMIN / USER MODE                                           */}
+        {/* ═══════════════════════════════════════════════════════════════════ */}
+        <div ref={secAdmin} style={{ scrollMarginTop: 80 }}>
+          <SectionGroupHeader
+            title={t("settings.admin.title")}
+            subtitle={t("settings.admin.description")}
+          />
+          <AdminSection />
+        </div>
+      </div>
     </>
   );
 }
