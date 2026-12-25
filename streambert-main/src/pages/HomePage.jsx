@@ -440,6 +440,45 @@ export default function HomePage({
           );
         }
 
+        if (id === "custom") {
+          if (customItems.length === 0) return null;
+          return (
+            <div key="custom" className="section">
+              <div className="section-title">{t("home.rows.custom")}</div>
+              <div className="cards-grid">
+                {customItems.map((item) => {
+                  const rk = `${item.type}_${item.id}`;
+                  const rd = enrichedRatingsMap[rk] || {};
+                  return (
+                    <MediaCard
+                      key={item.id}
+                      item={{
+                        ...item,
+                        id: item.id,
+                        title: item.title,
+                        poster_path: item.poster,
+                        media_type: item.type,
+                        vote_average: 0,
+                        release_date: item.year || "",
+                        overview: item.preview,
+                      }}
+                      onClick={() => {
+                        window.open(item.link, "_blank");
+                      }}
+                      progress={0}
+                      watched={watched}
+                      onMarkWatched={onMarkWatched}
+                      onMarkUnwatched={onMarkUnwatched}
+                      ageRating={rd.cert}
+                      restricted={rd.restricted}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          );
+        }
+
         return null;
       })}
     </div>
