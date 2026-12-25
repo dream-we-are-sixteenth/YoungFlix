@@ -788,14 +788,15 @@
     "noTracking": "⚠ no tracking",
     "markProgress": "Mark progress:"
   },
-  "home": {
-    "rows": {
-      "continue": "Continue Watching",
-      "recommended": "Recommended for You",
-      "trendingMovies": "Trending Movies",
-      "trendingTV": "Trending Series",
-      "topRated": "Top Rated"
-    },
+    "home": {
+      "rows": {
+        "continue": "Continue Watching",
+        "recommended": "Recommended for You",
+        "trendingMovies": "Trending Movies",
+        "trendingTV": "Trending Series",
+        "topRated": "Top Rated",
+        "custom": "Admin Uploads"
+      },
     "offline": {
       "title": "No internet connection",
       "text": "Trending and search require an internet connection. Your downloads and library still work offline.",
