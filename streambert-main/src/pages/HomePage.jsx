@@ -54,6 +54,9 @@ export default function HomePage({
 
   const [recommendedItems, setRecommendedItems] = useState([]);
   const [topRatedItems, setTopRatedItems] = useState([]);
+  const [customItems, setCustomItems] = useState(
+    () => storage.get(STORAGE_KEYS.CUSTOM_CONTENT) || [],
+  );
 
   // Load layout config (order + visibility) once on mount
   const [layout] = useState(() => loadHomeLayout());
