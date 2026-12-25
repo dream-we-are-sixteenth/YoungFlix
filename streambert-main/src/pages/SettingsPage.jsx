@@ -2854,6 +2854,586 @@ const SECTION_NAV = [
   },
 ];
 
+// ── Admin Section ────────────────────────────────────────────────────────────
+function AdminSection() {
+  const { t } = useTranslation();
+
+  const unlockAdmin = async () => {
+    if (!adminKeyInput.trim()) {
+      setAdminStatus({ ok: false, msg: t("settings.admin.wrongKey") });
+      return;
+    }
+    const stored = await window.electron?.secureGet?.(STORAGE_KEYS.ADMIN_KEY);
+    if (stored === adminKeyInput) {
+      setAdminUnlocked(true);
+      setAdminMode("admin");
+      storage.set(STORAGE_KEYS.USER_MODE, "admin");
+      setAdminStatus({ ok: true, msg: t("settings.admin.unlocked") });
+    } else {
+      setAdminStatus({ ok: false, msg: t("settings.admin.wrongKey") });
+    }
+    setTimeout(() => setAdminStatus(null), 4000);
+  };
+
+  const setAdminKey = async () => {
+    if (!adminKeyInput.trim()) {
+      setAdminStatus({ ok: false, msg: t("settings.admin.wrongKey") });
+      return;
+    }
+    await window.electron?.secureSet?.(STORAGE_KEYS.ADMIN_KEY, adminKeyInput);
+    setAdminUnlocked(true);
+    setAdminMode("admin");
+    storage.set(STORAGE_KEYS.USER_MODE, "admin");
+    setAdminStatus({ ok: true, msg: t("settings.admin.unlocked") });
+    setTimeout(() => setAdminStatus(null), 4000);
+  };
+
+  const handleAddEdit = () => {
+    const item = {
+      id: editingItem != null ? customItems[editingItem].id : crypto.randomUUID(),
+      title: formTitle.trim(),
+      type: formType,
+      link: formLink.trim(),
+      poster: formPoster.trim(),
+      preview: formPreview.trim(),
+      year: formYear.trim(),
+      createdAt: editingItem != null ? customItems[editingItem]?.createdAt : Date.now(),
+    };
+    if (!item.title || !item.link) {
+      setAdminStatus({ ok: false, msg: "Title and link are required" });
+      setTimeout(() => setAdminStatus(null), 3000);
+      return;
+    }
+    if (editingItem != null) {
+      const next = [...customItems];
+      next[editingItem] = item;
+      setCustomItems(next);
+      saveCustomItems();
+      setAdminStatus({ ok: true, msg: t("settings.admin.updated") });
+    } else {
+      setCustomItems([...customItems, item]);
+      saveCustomItems();
+      setAdminStatus({ ok: true, msg: t("settings.admin.added") });
+    }
+    setEditingItem(null);
+    setFormTitle("");
+    setFormType("movie");
+    setFormLink("");
+    setFormPoster("");
+    setFormPreview("");
+    setFormYear("");
+    setTimeout(() => setAdminStatus(null), 3000);
+  };
+
+  const handleEdit = (idx) => {
+    const it = customItems[idx];
+    setEditingItem(idx);
+    setFormTitle(it.title);
+    setFormType(it.type);
+    setFormLink(it.link);
+    setFormPoster(it.poster);
+    setFormPreview(it.preview);
+    setFormYear(it.year);
+  };
+
+  const handleDelete = (idx) => {
+    if (!window.confirm(t("settings.admin.deleteItem"))) return;
+    const next = customItems.filter((_, i) => i !== idx);
+    setCustomItems(next);
+    saveCustomItems();
+    setAdminStatus({ ok: true, msg: t("settings.admin.deleted") });
+    setTimeout(() => setAdminStatus(null), 3000);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingItem(null);
+    setFormTitle("");
+    setFormType("movie");
+    setFormLink("");
+    setFormPoster("");
+    setFormPreview("");
+    setFormYear("");
+  };
+
+  return (
+    <div
+      style={{
+        background: "var(--surface)",
+        border: "1px solid var(--border)",
+        borderRadius: 10,
+        overflow: "hidden",
+      }}
+    >
+      <div style={{ padding: "24px 28px" }}>
+        <div style={{ marginBottom: 18 }}>
+          <div
+            style={{
+              fontSize: 17,
+              fontWeight: 700,
+              color: "var(--text)",
+              marginBottom: 6,
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+            }}
+          >
+            {t("settings.admin.title")}
+            {adminMode === "admin" && (
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: 1,
+                  color: "#fff",
+                  background: "var(--red)",
+                  border: "1px solid var(--red)",
+                  padding: "2px 8px",
+                  borderRadius: 4,
+                  textTransform: "uppercase",
+                }}
+              >
+                ADMIN
+              </span>
+            )}
+          </div>
+          <div style={{ fontSize: 13, color: "var(--text2)", lineHeight: 1.6 }}>
+            {t("settings.admin.description")}
+          </div>
+        </div>
+
+        {/* Mode badge + unlock / set key */}
+        <div style={{ marginBottom: 20, padding: 16, background: "var(--surface2)", borderRadius: 8, border: "1px solid var(--border)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text2)" }}>
+              {t("settings.admin.modeLabel")}
+            </div>
+            <span
+              style={{
+                fontSize: 13,
+                fontWeight: 700,
+                color:
+                  adminMode === "admin"
+                    ? "#48c774"
+                    : adminUnlocked
+                      ? "var(--red)"
+                      : "var(--text3)",
+              }}
+            >
+              {adminMode === "admin"
+                ? t("settings.admin.modeAdmin")
+                : adminUnlocked
+                  ? t("settings.admin.modeAdmin")
+                  : t("settings.admin.modeUser")}
+            </span>
+          </div>
+          {adminMode === "admin" ? (
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+              <button
+                className="btn btn-ghost"
+                onClick={() => {
+                  setAdminMode("user");
+                  storage.set(STORAGE_KEYS.USER_MODE, "user");
+                  setAdminUnlocked(false);
+                  setAdminStatus({ ok: true, msg: "Switched to User mode" });
+                  setTimeout(() => setAdminStatus(null), 3000);
+                }}
+                style={{ color: "var(--text3)" }}
+              >
+                {t("settings.admin.modeUser")}
+              </button>
+              <span style={{ color: "var(--text3)", fontSize: 12 }}>·</span>
+              <button
+                className="btn btn-ghost"
+                onClick={() => setAdminKeyInput("")}
+                style={{ color: "var(--text3)" }}
+              >
+                Change Admin Key
+              </button>
+            </div>
+          ) : adminUnlocked ? (
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+              <button
+                className="btn btn-primary"
+                onClick={() => {
+                  setAdminMode("admin");
+                  storage.set(STORAGE_KEYS.USER_MODE, "admin");
+                  setAdminStatus({ ok: true, msg: t("settings.admin.unlocked") });
+                  setTimeout(() => setAdminStatus(null), 3000);
+                }}
+              >
+                {t("settings.admin.modeAdmin")}
+              </button>
+            </div>
+          ) : (
+            <>
+              <div style={{ marginBottom: 10 }}>
+                <input
+                  type="password"
+                  placeholder={t("settings.admin.keyPlaceholder")}
+                  value={adminKeyInput}
+                  onChange={(e) => setAdminKeyInput(e.target.value)}
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    background: "var(--surface3)",
+                    border: "1px solid var(--border)",
+                    borderRadius: 6,
+                    color: "var(--text)",
+                    padding: "10px 14px",
+                    fontSize: 13,
+                    fontFamily: "var(--font-body)",
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      if (adminUnlocked) setAdminKey();
+                      else unlockAdmin();
+                    }
+                  }}
+                />
+                <button
+                  className="btn btn-primary"
+                  onClick={() => (adminUnlocked ? setAdminKey() : unlockAdmin())}
+                  style={{ minWidth: 110 }}
+                >
+                  {adminUnlocked
+                    ? t("settings.admin.unlocked")
+                    : t("settings.admin.unlock")}
+                </button>
+              </div>
+              {adminStatus && (
+                <div
+                  style={{
+                    marginTop: 8,
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                    color: adminStatus.ok ? "#48c774" : "var(--red)",
+                  }}
+                >
+                  {adminStatus.msg}
+                </div>
+              )}
+              {adminUnlocked && (
+                <div
+                  style={{
+                    marginTop: 8,
+                    fontSize: 12,
+                    color: "var(--text3)",
+                    background: "rgba(72,199,116,0.08)",
+                    border: "1px solid rgba(72,199,116,0.2)",
+                    borderRadius: 6,
+                    padding: "8px 12px",
+                  }}
+                >
+                  {t("settings.admin.locked")}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Custom content CRUD */}
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+            <div style={{ fontSize: 15, fontWeight: 600, color: "var(--text)" }}>
+              {t("settings.admin.customContent")}
+            </div>
+            <button
+              className="btn btn-primary"
+              onClick={() => {
+                setEditingItem(null);
+                setFormTitle("");
+                setFormType("movie");
+                setFormLink("");
+                setFormPoster("");
+                setFormPreview("");
+                setFormYear("");
+              }}
+            >
+              {t("settings.admin.addItem")}
+            </button>
+          </div>
+          <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 14 }}>
+            {t("settings.admin.customContentDesc")}
+          </div>
+
+          {editingItem != null ? (
+            <div
+              style={{
+                background: "var(--surface2)",
+                border: "1px solid var(--border)",
+                borderRadius: 8,
+                padding: 16,
+                marginBottom: 14,
+              }}
+            >
+              <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text2)", marginBottom: 10 }}>
+                {t("settings.admin.editItem")}
+              </div>
+              <AdminForm
+                title={formTitle}
+                type={formType}
+                link={formLink}
+                poster={formPoster}
+                preview={formPreview}
+                year={formYear}
+                onTitleChange={setFormTitle}
+                onTypeChange={setFormType}
+                onLinkChange={setFormLink}
+                onPosterChange={setFormPoster}
+                onPreviewChange={setFormPreview}
+                onYearChange={setFormYear}
+              />
+              <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+                <button className="btn btn-primary" onClick={handleAddEdit}>
+                  {t("settings.admin.saveItem")}
+                </button>
+                <button
+                  className="btn btn-ghost"
+                  onClick={handleCancelEdit}
+                  style={{ color: "var(--text3)" }}
+                >
+                  {t("settings.admin.cancelItem")}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {customItems.length === 0 && (
+                <div
+                  style={{
+                    fontSize: 13,
+                    color: "var(--text3)",
+                    padding: "16px 0",
+                    textAlign: "center",
+                  }}
+                >
+                  {t("settings.admin.noItems")}
+                </div>
+              )}
+              {customItems.map((item, idx) => (
+                <div
+                  key={item.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    background: "var(--surface2)",
+                    border: "1px solid var(--border)",
+                    borderRadius: 8,
+                    padding: 12,
+                  }}
+                >
+                  <img
+                    src={item.poster || "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgODAgMTIwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSI4MCIgaGVpZ2h0PSIxMjAiIGZpbGw9InZhcihccy0tc3VyZmFjZTMyKSIvPjwvc3ZnPg=="}
+                    alt=""
+                    style={{
+                      width: 56,
+                      height: 84,
+                      objectFit: "cover",
+                      borderRadius: 6,
+                      background: "var(--surface3)",
+                      flexShrink: 0,
+                    }}
+                    onError={(e) => {
+                      e.target.src =
+                        "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgODAgMTIwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSI4MCIgaGVpZ2h0PSIxMjAiIGZpbGw9InZhcihccy0tc3VyZmFjZTMyKSIvPjwvc3ZnPg==";
+                    }}
+                  />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {item.title}
+                    </div>
+                    <div style={{ fontSize: 11.5, color: "var(--text3)", marginTop: 2, display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <span>{item.type === "movie" ? t("settings.admin.typeMovie") : t("settings.admin.typeSeries")}</span>
+                      {item.year && <span>· {item.year}</span>}
+                      <span>· {item.link}</span>
+                    </div>
+                    {item.preview && (
+                      <div
+                        style={{
+                          fontSize: 11.5,
+                          color: "var(--text2)",
+                          marginTop: 4,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                          maxWidth: 300,
+                        }}
+                      >
+                        {item.preview}
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <button
+                      className="btn btn-ghost"
+                      onClick={() => handleEdit(idx)}
+                      style={{
+                        padding: "4px 10px",
+                        fontSize: 12,
+                        color: "var(--text3)",
+                      }}
+                    >
+                      {t("settings.admin.editItem")}
+                    </button>
+                    <button
+                      className="btn btn-ghost"
+                      onClick={() => handleDelete(idx)}
+                      style={{
+                        padding: "4px 10px",
+                        fontSize: 12,
+                        color: "var(--red)",
+                      }}
+                    >
+                      {t("settings.admin.deleteItem")}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AdminForm({
+  title,
+  type,
+  link,
+  poster,
+  preview,
+  year,
+  onTitleChange,
+  onTypeChange,
+  onLinkChange,
+  onPosterChange,
+  onPreviewChange,
+  onYearChange,
+}) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text2)" }}>
+          {t("settings.admin.titleLabel")}
+        </div>
+        <input
+          value={title}
+          onChange={(e) => onTitleChange(e.target.value)}
+          placeholder={t("settings.admin.titlePlaceholder")}
+          style={{
+            background: "var(--surface3)",
+            border: "1px solid var(--border)",
+            borderRadius: 6,
+            color: "var(--text)",
+            padding: "9px 12px",
+            fontSize: 13,
+            fontFamily: "var(--font-body)",
+          }}
+        />
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text2)" }}>
+          {t("settings.admin.typeLabel")}
+        </div>
+        <select
+          value={type}
+          onChange={(e) => onTypeChange(e.target.value)}
+          style={{
+            background: "var(--surface3)",
+            border: "1px solid var(--border)",
+            borderRadius: 6,
+            color: "var(--text)",
+            padding: "9px 12px",
+            fontSize: 13,
+            fontFamily: "var(--font-body)",
+          }}
+        >
+          <option value="movie">{t("settings.admin.typeMovie")}</option>
+          <option value="series">{t("settings.admin.typeSeries")}</option>
+        </select>
+      </div>
+      <div style={{ gridColumn: "span 2", display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text2)" }}>
+          {t("settings.admin.linkLabel")}
+        </div>
+        <input
+          value={link}
+          onChange={(e) => onLinkChange(e.target.value)}
+          placeholder={t("settings.admin.linkPlaceholder")}
+          style={{
+            background: "var(--surface3)",
+            border: "1px solid var(--border)",
+            borderRadius: 6,
+            color: "var(--text)",
+            padding: "9px 12px",
+            fontSize: 13,
+            fontFamily: "var(--font-body)",
+          }}
+        />
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text2)" }}>
+          {t("settings.admin.posterLabel")}
+        </div>
+        <input
+          value={poster}
+          onChange={(e) => onPosterChange(e.target.value)}
+          placeholder={t("settings.admin.posterPlaceholder")}
+          style={{
+            background: "var(--surface3)",
+            border: "1px solid var(--border)",
+            borderRadius: 6,
+            color: "var(--text)",
+            padding: "9px 12px",
+            fontSize: 13,
+            fontFamily: "var(--font-body)",
+          }}
+        />
+      </div>
+      <div style={{ gridColumn: "span 2", display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text2)" }}>
+          {t("settings.admin.previewLabel")}
+        </div>
+        <input
+          value={preview}
+          onChange={(e) => onPreviewChange(e.target.value)}
+          placeholder={t("settings.admin.previewPlaceholder")}
+          style={{
+            background: "var(--surface3)",
+            border: "1px solid var(--border)",
+            borderRadius: 6,
+            color: "var(--text)",
+            padding: "9px 12px",
+            fontSize: 13,
+            fontFamily: "var(--font-body)",
+          }}
+        />
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text2)" }}>
+          {t("settings.admin.yearLabel")}
+        </div>
+        <input
+          value={year}
+          onChange={(e) => onYearChange(e.target.value)}
+          placeholder={t("settings.admin.yearPlaceholder")}
+          style={{
+            background: "var(--surface3)",
+            border: "1px solid var(--border)",
+            borderRadius: 6,
+            color: "var(--text)",
+            padding: "9px 12px",
+            fontSize: 13,
+            fontFamily: "var(--font-body)",
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 function SettingsTopBar({ sectionRefs, contentRef }) {
   const { t } = useTranslation();
   const [searchOpen, setSearchOpen] = useState(false);
