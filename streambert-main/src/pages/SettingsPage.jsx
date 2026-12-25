@@ -2837,6 +2837,21 @@ const SECTION_NAV = [
       "factory",
     ],
   },
+  {
+    id: "admin",
+    labelKey: "settings.admin.nav",
+    icon: "👑",
+    keywords: [
+      "admin",
+      "user mode",
+      "upload",
+      "custom content",
+      "key",
+      "unlock",
+      "movie",
+      "link",
+    ],
+  },
 ];
 
 function SettingsTopBar({ sectionRefs, contentRef }) {
@@ -3482,6 +3497,29 @@ export default function SettingsPage({
   const [showProgressConfirm, setShowProgressConfirm] = useState(false);
   const [showDeleteDlConfirm, setShowDeleteDlConfirm] = useState(false);
 
+  // ── Admin mode state ───────────────────────────────────────────────────────
+  const [adminKeyInput, setAdminKeyInput] = useState("");
+  const [adminMode, setAdminMode] = useState(
+    () => storage.get(STORAGE_KEYS.USER_MODE) || "user",
+  );
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [customItems, setCustomItems] = useState(
+    () => storage.get(STORAGE_KEYS.CUSTOM_CONTENT) || [],
+  );
+  const [adminStatus, setAdminStatus] = useState(null); // null | { ok, msg }
+  const [editingItem, setEditingItem] = useState(null); // index or null
+  const [formTitle, setFormTitle] = useState("");
+  const [formType, setFormType] = useState("movie");
+  const [formLink, setFormLink] = useState("");
+  const [formPoster, setFormPoster] = useState("");
+  const [formPreview, setFormPreview] = useState("");
+  const [formYear, setFormYear] = useState("");
+
+  const saveCustomItems = () => {
+    storage.set(STORAGE_KEYS.CUSTOM_CONTENT, customItems);
+    setCustomItems([...customItems]);
+  };
+
   // ── Section refs for navigation ────────────────────────────────────────────
   const secUpdates = useRef(null);
   const secContent = useRef(null);
@@ -3494,6 +3532,7 @@ export default function SettingsPage({
   const secLibrary = useRef(null);
   const secBackup = useRef(null);
   const secStorage = useRef(null);
+  const secAdmin = useRef(null);
 
   const sectionRefs = {
     updates: secUpdates,
@@ -3507,6 +3546,7 @@ export default function SettingsPage({
     library: secLibrary,
     backup: secBackup,
     storage: secStorage,
+    admin: secAdmin,
   };
 
   // Ref for find-in-page search scope

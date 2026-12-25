@@ -104,6 +104,11 @@ export const STORAGE_KEYS = {
   DISCORD_RPC_SHOW_BUTTON: "discordRpcShowButton",
   // Controller / gamepad navigation
   GAMEPAD_ENABLED: "gamepadEnabled",
+
+  // Admin / user mode
+  USER_MODE: "userMode",            // "admin" | "user", localStorage
+  ADMIN_KEY: "adminKey",            // secureStorage (OS keychain)
+  CUSTOM_CONTENT: "customContent",  // admin-uploaded items array
 };
 
 export const getApiKey = () => storage.get(STORAGE_KEYS.API_KEY);
